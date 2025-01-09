@@ -1,0 +1,106 @@
+﻿namespace Diagnostics
+{
+    partial class UpdateClassForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            YearComboBox = new ComboBox();
+            ClassNumTextBox = new TextBox();
+            label2 = new Label();
+            label1 = new Label();
+            UpdateClassButton = new Button();
+            SuspendLayout();
+            // 
+            // YearComboBox
+            // 
+            YearComboBox.FormattingEnabled = true;
+            YearComboBox.Items.AddRange(new object[] { "2023/2024", "2024/2025", "2025/2026", "2026/2027", "2027/2028", "2028/2029", "2029/2030" });
+            YearComboBox.Location = new Point(12, 106);
+            YearComboBox.Name = "YearComboBox";
+            YearComboBox.Size = new Size(296, 28);
+            YearComboBox.TabIndex = 10;
+            // 
+            // ClassNumTextBox
+            // 
+            ClassNumTextBox.Location = new Point(12, 41);
+            ClassNumTextBox.Name = "ClassNumTextBox";
+            ClassNumTextBox.Size = new Size(296, 27);
+            ClassNumTextBox.TabIndex = 9;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(12, 83);
+            label2.Name = "label2";
+            label2.Size = new Size(99, 20);
+            label2.TabIndex = 8;
+            label2.Text = "Учебный год";
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(12, 18);
+            label1.Name = "label1";
+            label1.Size = new Size(106, 20);
+            label1.TabIndex = 7;
+            label1.Text = "Номер класса";
+            // 
+            // UpdateClassButton
+            // 
+            UpdateClassButton.Location = new Point(11, 155);
+            UpdateClassButton.Name = "UpdateClassButton";
+            UpdateClassButton.Size = new Size(297, 44);
+            UpdateClassButton.TabIndex = 6;
+            UpdateClassButton.Text = "Изменить";
+            UpdateClassButton.UseVisualStyleBackColor = true;
+            UpdateClassButton.Click += UpdateClassButton_Click;
+            // 
+            // UpdateClassForm
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(320, 218);
+            Controls.Add(YearComboBox);
+            Controls.Add(ClassNumTextBox);
+            Controls.Add(label2);
+            Controls.Add(label1);
+            Controls.Add(UpdateClassButton);
+            Name = "UpdateClassForm";
+            Text = "UpdateClassForm";
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private ComboBox YearComboBox;
+        private TextBox ClassNumTextBox;
+        private Label label2;
+        private Label label1;
+        private Button UpdateClassButton;
+    }
+}

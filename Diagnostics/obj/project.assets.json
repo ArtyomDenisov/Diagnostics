@@ -2,6 +2,91 @@
   "version": 3,
   "targets": {
     "net8.0-windows7.0": {
+      "Bunifu.UI.WinForms/5.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/Bunifu.Licensing.dll": {},
+          "lib/Bunifu.UI.WinForms.1.5.3.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuCheckBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuCircleProgress.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuColorTransition.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDataGridView.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDatePicker.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDropdown.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuFormDock.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGauge.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGradientPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGroupBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuImageButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuLabel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPages.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPictureBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuProgressBar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuRadioButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuRating.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuScrollBar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSeparator.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuShadowPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuShapes.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSlider.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSnackbar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuTextbox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuToggleSwitch.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuToolTip.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuTransition.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuUserControl.dll": {},
+          "lib/Bunifu.UI.WinForms.Deprecated.dll": {}
+        },
+        "runtime": {
+          "lib/Bunifu.Licensing.dll": {},
+          "lib/Bunifu.UI.WinForms.1.5.3.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuCheckBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuCircleProgress.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuColorTransition.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDataGridView.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDatePicker.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuDropdown.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuFormDock.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGauge.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGradientPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuGroupBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuImageButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuLabel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPages.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuPictureBox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuProgressBar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuRadioButton.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuRating.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuScrollBar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSeparator.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuShadowPanel.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuShapes.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSlider.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuSnackbar.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuTextbox.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuToggleSwitch.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuToolTip.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuTransition.dll": {},
+          "lib/Bunifu.UI.WinForms.BunifuUserControl.dll": {},
+          "lib/Bunifu.UI.WinForms.Deprecated.dll": {}
+        }
+      },
+      "Bunifu.Utils/1.0.5": {
+        "type": "package",
+        "dependencies": {
+          "Bunifu.UI.WinForms": "5.0.1"
+        },
+        "compile": {
+          "lib/net45/Bunifu.Utils.dll": {}
+        },
+        "runtime": {
+          "lib/net45/Bunifu.Utils.dll": {}
+        }
+      },
       "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
         "type": "package",
         "compile": {
@@ -56,6 +141,98 @@
     }
   },
   "libraries": {
+    "Bunifu.UI.WinForms/5.0.1": {
+      "sha512": "nC0iaWNJeovnww7lXSU+Knb0oT1KxgdizhbrklJOGtb5DexhXY9W8Rcbi0lvOwtUk6Z8WVrh7ZObgTSyo8FfCA==",
+      "type": "package",
+      "path": "bunifu.ui.winforms/5.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.txt",
+        "bunifu.ui.winforms.5.0.1.nupkg.sha512",
+        "bunifu.ui.winforms.nuspec",
+        "lib/Assets/CHANGELOG.txt",
+        "lib/Assets/Icon.png",
+        "lib/Assets/LICENSE.txt",
+        "lib/Bunifu.Licensing.dll",
+        "lib/Bunifu.UI.WinForms.1.5.3.dll",
+        "lib/Bunifu.UI.WinForms.1.5.3.xml",
+        "lib/Bunifu.UI.WinForms.BunifuButton.dll",
+        "lib/Bunifu.UI.WinForms.BunifuButton.xml",
+        "lib/Bunifu.UI.WinForms.BunifuCheckBox.dll",
+        "lib/Bunifu.UI.WinForms.BunifuCheckBox.xml",
+        "lib/Bunifu.UI.WinForms.BunifuCircleProgress.dll",
+        "lib/Bunifu.UI.WinForms.BunifuCircleProgress.xml",
+        "lib/Bunifu.UI.WinForms.BunifuColorTransition.dll",
+        "lib/Bunifu.UI.WinForms.BunifuColorTransition.xml",
+        "lib/Bunifu.UI.WinForms.BunifuDataGridView.dll",
+        "lib/Bunifu.UI.WinForms.BunifuDataGridView.xml",
+        "lib/Bunifu.UI.WinForms.BunifuDatePicker.dll",
+        "lib/Bunifu.UI.WinForms.BunifuDatePicker.xml",
+        "lib/Bunifu.UI.WinForms.BunifuDropdown.dll",
+        "lib/Bunifu.UI.WinForms.BunifuDropdown.xml",
+        "lib/Bunifu.UI.WinForms.BunifuFormDock.dll",
+        "lib/Bunifu.UI.WinForms.BunifuFormDock.xml",
+        "lib/Bunifu.UI.WinForms.BunifuGauge.dll",
+        "lib/Bunifu.UI.WinForms.BunifuGauge.xml",
+        "lib/Bunifu.UI.WinForms.BunifuGradientPanel.dll",
+        "lib/Bunifu.UI.WinForms.BunifuGradientPanel.xml",
+        "lib/Bunifu.UI.WinForms.BunifuGroupBox.dll",
+        "lib/Bunifu.UI.WinForms.BunifuGroupBox.xml",
+        "lib/Bunifu.UI.WinForms.BunifuImageButton.dll",
+        "lib/Bunifu.UI.WinForms.BunifuImageButton.xml",
+        "lib/Bunifu.UI.WinForms.BunifuLabel.dll",
+        "lib/Bunifu.UI.WinForms.BunifuLabel.xml",
+        "lib/Bunifu.UI.WinForms.BunifuPages.dll",
+        "lib/Bunifu.UI.WinForms.BunifuPages.xml",
+        "lib/Bunifu.UI.WinForms.BunifuPanel.dll",
+        "lib/Bunifu.UI.WinForms.BunifuPanel.xml",
+        "lib/Bunifu.UI.WinForms.BunifuPictureBox.dll",
+        "lib/Bunifu.UI.WinForms.BunifuPictureBox.xml",
+        "lib/Bunifu.UI.WinForms.BunifuProgressBar.dll",
+        "lib/Bunifu.UI.WinForms.BunifuProgressBar.xml",
+        "lib/Bunifu.UI.WinForms.BunifuRadioButton.dll",
+        "lib/Bunifu.UI.WinForms.BunifuRadioButton.xml",
+        "lib/Bunifu.UI.WinForms.BunifuRating.dll",
+        "lib/Bunifu.UI.WinForms.BunifuRating.xml",
+        "lib/Bunifu.UI.WinForms.BunifuScrollBar.dll",
+        "lib/Bunifu.UI.WinForms.BunifuScrollBar.xml",
+        "lib/Bunifu.UI.WinForms.BunifuSeparator.dll",
+        "lib/Bunifu.UI.WinForms.BunifuSeparator.xml",
+        "lib/Bunifu.UI.WinForms.BunifuShadowPanel.dll",
+        "lib/Bunifu.UI.WinForms.BunifuShadowPanel.xml",
+        "lib/Bunifu.UI.WinForms.BunifuShapes.dll",
+        "lib/Bunifu.UI.WinForms.BunifuShapes.xml",
+        "lib/Bunifu.UI.WinForms.BunifuSlider.dll",
+        "lib/Bunifu.UI.WinForms.BunifuSlider.xml",
+        "lib/Bunifu.UI.WinForms.BunifuSnackbar.dll",
+        "lib/Bunifu.UI.WinForms.BunifuSnackbar.xml",
+        "lib/Bunifu.UI.WinForms.BunifuTextBox.xml",
+        "lib/Bunifu.UI.WinForms.BunifuTextbox.dll",
+        "lib/Bunifu.UI.WinForms.BunifuToggleSwitch.dll",
+        "lib/Bunifu.UI.WinForms.BunifuToggleSwitch.xml",
+        "lib/Bunifu.UI.WinForms.BunifuToolTip.dll",
+        "lib/Bunifu.UI.WinForms.BunifuToolTip.xml",
+        "lib/Bunifu.UI.WinForms.BunifuTransition.dll",
+        "lib/Bunifu.UI.WinForms.BunifuTransition.xml",
+        "lib/Bunifu.UI.WinForms.BunifuUserControl.dll",
+        "lib/Bunifu.UI.WinForms.BunifuUserControl.xml",
+        "lib/Bunifu.UI.WinForms.Deprecated.dll"
+      ]
+    },
+    "Bunifu.Utils/1.0.5": {
+      "sha512": "2TYLfyvLHNsOnN7/5vM1Ms2cW2cUwk+qJpGDg+c/a2wSHjcsIi16AuniKvzBZL5+AMf+8Yu30WrNQUsyue3UQw==",
+      "type": "package",
+      "path": "bunifu.utils/1.0.5",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "bunifu.utils.1.0.5.nupkg.sha512",
+        "bunifu.utils.nuspec",
+        "lib/Assets/icon.png",
+        "lib/net45/Bunifu.Utils.dll"
+      ]
+    },
     "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
       "sha512": "3iE7UF7MQkCv1cxzCahz+Y/guQbTqieyxyaWKhrRO91itI9cOKO76OHeQDahqG4MmW5umr3CcCvGmK92lWNlbg==",
       "type": "package",
@@ -181,6 +358,7 @@
   },
   "projectFileDependencyGroups": {
     "net8.0-windows7.0": [
+      "Bunifu.Utils >= 1.0.5",
       "Npgsql >= 9.0.2"
     ]
   },
@@ -234,6 +412,10 @@
       "net8.0-windows7.0": {
         "targetAlias": "net8.0-windows",
         "dependencies": {
+          "Bunifu.Utils": {
+            "target": "Package",
+            "version": "[1.0.5, )"
+          },
           "Npgsql": {
             "target": "Package",
             "version": "[9.0.2, )"
@@ -261,5 +443,27 @@
         "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.100/PortableRuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Пакет \"Bunifu.UI.WinForms 5.0.1\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
+      "libraryId": "Bunifu.UI.WinForms",
+      "targetGraphs": [
+        "net8.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Пакет \"Bunifu.Utils 1.0.5\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
+      "libraryId": "Bunifu.Utils",
+      "targetGraphs": [
+        "net8.0-windows7.0"
+      ]
+    }
+  ]
 }

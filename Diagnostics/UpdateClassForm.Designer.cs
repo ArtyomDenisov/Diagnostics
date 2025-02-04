@@ -83,14 +83,14 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(320, 218);
+            ClientSize = new Size(333, 218);
             Controls.Add(YearComboBox);
             Controls.Add(ClassNumTextBox);
             Controls.Add(label2);
             Controls.Add(label1);
             Controls.Add(UpdateClassButton);
             Name = "UpdateClassForm";
-            Text = "UpdateClassForm";
+            Text = "Редактирование класса";
             ResumeLayout(false);
             PerformLayout();
         }

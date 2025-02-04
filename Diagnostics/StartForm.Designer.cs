@@ -48,7 +48,7 @@
             ClientSize = new Size(527, 631);
             Controls.Add(button1);
             Name = "StartForm";
-            Text = "Form1";
+            Text = "Diagnostics";
             ResumeLayout(false);
         }
 

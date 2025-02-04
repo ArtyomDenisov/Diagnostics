@@ -21,6 +21,7 @@ namespace Diagnostics
         public UpdateClassForm(object classId, object classNum, object year)
         {
             InitializeComponent();
+            this.Font = new Font("Segoe UI", 10, FontStyle.Regular);
 
             ClassID = Convert.ToInt32(classId);
             ClassNumTextBox.Text = classNum.ToString();

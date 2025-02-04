@@ -21,6 +21,7 @@ namespace Diagnostics
         public AddStudentForm()
         {
             InitializeComponent();
+            this.Font = new Font("Segoe UI", 10, FontStyle.Regular);
 
             using (var conn = new NpgsqlConnection(connString))
             {

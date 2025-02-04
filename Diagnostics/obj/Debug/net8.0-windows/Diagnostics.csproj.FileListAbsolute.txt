@@ -25,3 +25,8 @@ C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Di
 C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.UpdateClassForm.resources
 C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.AddStudentForm.resources
 C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.UpdateStudentForm.resources
+C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.UpdateTestForm.resources
+C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.AddTestForm.resources
+C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.AddConTestForm.resources
+C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.UpdateConTestForm.resources
+C:\Users\Артём\OneDrive\Рабочий стол\Диплом\Diagnostics\Diagnostics\obj\Debug\net8.0-windows\Diagnostics.StudentResultsForm.resources

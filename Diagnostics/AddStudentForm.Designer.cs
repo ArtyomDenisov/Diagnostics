@@ -150,7 +150,7 @@
             Controls.Add(label1);
             Controls.Add(AddNewStudentButton);
             Name = "AddStudentForm";
-            Text = "AddStudentForm";
+            Text = "Добавление ученика";
             ResumeLayout(false);
             PerformLayout();
         }

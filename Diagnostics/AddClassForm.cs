@@ -21,6 +21,7 @@ namespace Diagnostics
         public AddNewClassForm()
         {
             InitializeComponent();
+            this.Font = new Font("Segoe UI", 10, FontStyle.Regular);
         }
 
         private void AddNewClassButton_Click(object sender, EventArgs e)

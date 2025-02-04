@@ -90,7 +90,7 @@
             Controls.Add(label1);
             Controls.Add(AddNewClassButton);
             Name = "AddNewClassForm";
-            Text = "Form3";
+            Text = "Добавление класса";
             ResumeLayout(false);
             PerformLayout();
         }

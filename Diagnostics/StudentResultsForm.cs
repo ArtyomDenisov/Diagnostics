@@ -13,7 +13,13 @@ namespace Diagnostics
 {
     public partial class StudentResultsForm : Form
     {
-        // Событие для уведомления о закрытии формы
+        private Panel titleBar;
+        private Button closeButton;
+        private Button minimizeButton;
+        private PictureBox appIcon;
+        private Label titleLabel;
+        private Point lastPoint;
+
         public event EventHandler StudentResultsFormClosed;
 
         private int studentId;
@@ -23,7 +29,69 @@ namespace Diagnostics
         public StudentResultsForm(int studentId)
         {
             InitializeComponent();
-            this.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+            this.Font = new Font("Bahnschrift", 12, FontStyle.Regular);
+
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.ControlBox = false;
+
+            // Верхняя панель
+            titleBar = new Panel
+            {
+                BackColor = Color.FromArgb(161, 204, 174),
+                Height = 60,
+                Dock = DockStyle.Top
+            };
+            this.Controls.Add(titleBar);
+
+            // Иконка приложения 
+            appIcon = new PictureBox
+            {
+                Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "user.png")), new Size(48, 48)),
+                Size = new Size(48, 48),
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                Location = new Point(5, 5) 
+            };
+            titleBar.Controls.Add(appIcon);
+
+            // Текст рядом с иконкой
+            titleLabel = new Label
+            {
+                Text = "Результаты тестов",
+                ForeColor = Color.White,
+                Location = new Point(60, 14),
+                AutoSize = true
+            };
+            titleBar.Controls.Add(titleLabel);
+
+            // Кнопка сворачивания
+            minimizeButton = new Button
+            {
+                Size = new Size(60, 60),
+                Dock = DockStyle.Right,
+                FlatStyle = FlatStyle.Flat,
+            };
+            minimizeButton.FlatAppearance.BorderSize = 0;
+            minimizeButton.Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "minimize.png")), new Size(16, 16));
+            minimizeButton.ImageAlign = ContentAlignment.MiddleCenter;
+            minimizeButton.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
+            titleBar.Controls.Add(minimizeButton);
+
+            // Кнопка закрытия
+            closeButton = new Button
+            {
+                Size = new Size(60, 60),
+                Dock = DockStyle.Right,
+                FlatStyle = FlatStyle.Flat,
+            };
+            closeButton.FlatAppearance.BorderSize = 0;
+            closeButton.Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "close.png")), new Size(16, 16));
+            closeButton.ImageAlign = ContentAlignment.MiddleCenter;
+            closeButton.Click += (s, e) => this.Close();
+            titleBar.Controls.Add(closeButton);
+
+            // Перемещение окна
+            titleBar.MouseDown += TitleBar_MouseDown;
+            titleBar.MouseMove += TitleBar_MouseMove;
 
             // Настройка внешнего вида таблицы
             CustomizeGridView();
@@ -31,6 +99,20 @@ namespace Diagnostics
             this.studentId = studentId;
             LoadStudentInfo();
             LoadTests();
+        }
+
+        private void TitleBar_MouseDown(object sender, MouseEventArgs e)
+        {
+            lastPoint = new Point(e.X, e.Y);
+        }
+
+        private void TitleBar_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                this.Left += e.X - lastPoint.X;
+                this.Top += e.Y - lastPoint.Y;
+            }
         }
 
         private void LoadStudentInfo()
@@ -98,6 +180,7 @@ namespace Diagnostics
             {
                 int conductedTestId = Convert.ToInt32(dgvTests.Rows[e.RowIndex].Cells["ConductedTestID"].Value);
                 LoadCharacteristics(conductedTestId);
+                LoadFinalResult(conductedTestId);
             }
         }
 
@@ -129,85 +212,177 @@ namespace Diagnostics
             dgvCharacteristics.AllowUserToAddRows = false;
         }
 
+        private void LoadFinalResult(int conductedTestId)
+        {
+            using (var conn = new NpgsqlConnection(connectionString))
+            {
+                conn.Open();
+
+                var query = "SELECT \"Result\" FROM \"Results\" WHERE \"ConductedTestID\" = @conductedTestId AND \"StudentID\" = @studentId";
+
+                using (var cmd = new NpgsqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("conductedTestId", conductedTestId);
+                    cmd.Parameters.AddWithValue("studentId", studentId);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        var table = new DataTable();
+                        table.Columns.Add("Результат", typeof(string));
+
+                        if (reader.Read())
+                        {
+                            var result = reader["Result"]?.ToString();
+                            table.Rows.Add(result);
+                        }
+
+                        dgvFinalResults.DataSource = table;
+                        dgvFinalResults.AllowUserToAddRows = false;
+                    }
+                }
+            }
+        }
         private void CustomizeGridView()
         {
+            // Тест
+
             // Растягиваем столбцы и строки на всё поле
             dgvTests.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTests.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
 
-            // Устанавливаем стиль текста
-            dgvTests.DefaultCellStyle.Font = new Font("Arial", 12, FontStyle.Regular);
-            dgvTests.ColumnHeadersDefaultCellStyle.Font = new Font("Arial", 12, FontStyle.Bold);
-            dgvTests.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvTests.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            dgvTests.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
 
-            // Изменяем стиль заголовков столбцов
-            dgvTests.ColumnHeadersDefaultCellStyle.BackColor = Color.PaleGreen;
+            dgvTests.BorderStyle = BorderStyle.None;  // Убираем рамку
+            dgvTests.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            dgvTests.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            dgvTests.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            dgvTests.DefaultCellStyle.ForeColor = Color.Black;
+            dgvTests.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            dgvTests.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dgvTests.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            dgvTests.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
             dgvTests.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            dgvTests.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
+            dgvTests.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
 
-            // Задаём стиль для строк
-            dgvTests.DefaultCellStyle.BackColor = Color.White;
-            dgvTests.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
+            dgvTests.EnableHeadersVisualStyles = false;
+            dgvTests.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            dgvTests.AllowUserToResizeRows = false;
 
-            // Увеличиваем высоту строк
-            dgvTests.RowTemplate.Height = 30;
+            dgvTests.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            dgvTests.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
-            // Убираем горизонтальные линии
-            dgvTests.CellBorderStyle = DataGridViewCellBorderStyle.None;
-
-            // Устанавливаем белый цвет для пустого пространства
-            dgvTests.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            dgvTests.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            dgvTests.GridColor = Color.Gray;
-
-            // Отключаем выделение всего ряда при клике (по желанию)
             dgvTests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvTests.MultiSelect = false;
+            dgvTests.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            dgvTests.DefaultCellStyle.SelectionForeColor = Color.White;
 
             // Убираем выделение заголовков столбцов при выборе ячейки
             dgvTests.ColumnHeadersDefaultCellStyle.SelectionBackColor = dgvTests.ColumnHeadersDefaultCellStyle.BackColor;
             dgvTests.ColumnHeadersDefaultCellStyle.SelectionForeColor = dgvTests.ColumnHeadersDefaultCellStyle.ForeColor;
 
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in dgvTests.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
+            // Характеристики
+
             // Растягиваем столбцы и строки на всё поле
             dgvCharacteristics.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvCharacteristics.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
 
-            // Устанавливаем стиль текста
-            dgvCharacteristics.DefaultCellStyle.Font = new Font("Arial", 12, FontStyle.Regular);
-            dgvCharacteristics.ColumnHeadersDefaultCellStyle.Font = new Font("Arial", 12, FontStyle.Bold);
-            dgvCharacteristics.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvCharacteristics.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            dgvCharacteristics.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
 
-            // Изменяем стиль заголовков столбцов
-            dgvCharacteristics.ColumnHeadersDefaultCellStyle.BackColor = Color.LightGreen;
+            dgvCharacteristics.BorderStyle = BorderStyle.None;  // Убираем рамку
+            dgvCharacteristics.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            dgvCharacteristics.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            dgvCharacteristics.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            dgvCharacteristics.DefaultCellStyle.ForeColor = Color.Black;
+            dgvCharacteristics.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            dgvCharacteristics.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dgvCharacteristics.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            dgvCharacteristics.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
             dgvCharacteristics.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            dgvCharacteristics.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
+            dgvCharacteristics.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
 
-            // Задаём стиль для строк
-            dgvCharacteristics.DefaultCellStyle.BackColor = Color.White;
-            dgvCharacteristics.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
+            dgvCharacteristics.EnableHeadersVisualStyles = false;
+            dgvCharacteristics.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            dgvCharacteristics.AllowUserToResizeRows = false;
 
-            // Увеличиваем высоту строк
-            dgvCharacteristics.RowTemplate.Height = 30;
+            dgvCharacteristics.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            dgvCharacteristics.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
-            // Убираем горизонтальные линии
-            dgvCharacteristics.CellBorderStyle = DataGridViewCellBorderStyle.None;
-
-            // Устанавливаем белый цвет для пустого пространства
-            dgvCharacteristics.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            dgvCharacteristics.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            dgvCharacteristics.GridColor = Color.Gray;
-
-            // Отключаем выделение всего ряда при клике (по желанию)
             dgvCharacteristics.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCharacteristics.MultiSelect = false;
+            dgvCharacteristics.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            dgvCharacteristics.DefaultCellStyle.SelectionForeColor = Color.White;
 
             // Убираем выделение заголовков столбцов при выборе ячейки
             dgvCharacteristics.ColumnHeadersDefaultCellStyle.SelectionBackColor = dgvCharacteristics.ColumnHeadersDefaultCellStyle.BackColor;
             dgvCharacteristics.ColumnHeadersDefaultCellStyle.SelectionForeColor = dgvCharacteristics.ColumnHeadersDefaultCellStyle.ForeColor;
+
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in dgvCharacteristics.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
+            //Итоги
+            // Растягиваем столбцы и строки на всё поле
+            dgvFinalResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvFinalResults.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+
+            dgvFinalResults.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            dgvFinalResults.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
+
+            dgvFinalResults.BorderStyle = BorderStyle.None;  // Убираем рамку
+            dgvFinalResults.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            dgvFinalResults.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            dgvFinalResults.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            dgvFinalResults.DefaultCellStyle.ForeColor = Color.Black;
+            dgvFinalResults.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            dgvFinalResults.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dgvFinalResults.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            dgvFinalResults.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            dgvFinalResults.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            dgvFinalResults.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
+
+            dgvFinalResults.EnableHeadersVisualStyles = false;
+            dgvFinalResults.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            dgvFinalResults.AllowUserToResizeRows = false;
+
+            dgvFinalResults.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            dgvFinalResults.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            dgvFinalResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvFinalResults.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            dgvFinalResults.DefaultCellStyle.SelectionForeColor = Color.White;
+
+            // Убираем выделение заголовков столбцов при выборе ячейки
+            dgvFinalResults.ColumnHeadersDefaultCellStyle.SelectionBackColor = dgvFinalResults.ColumnHeadersDefaultCellStyle.BackColor;
+            dgvFinalResults.ColumnHeadersDefaultCellStyle.SelectionForeColor = dgvFinalResults.ColumnHeadersDefaultCellStyle.ForeColor;
+
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in dgvFinalResults.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
         }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int CS_DROPSHADOW = 0x00020000;
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= CS_DROPSHADOW; // Добавляет стандартную тень
+                return cp;
+            }
+        }
+
     }
 }

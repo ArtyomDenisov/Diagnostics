@@ -28,27 +28,32 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(StartForm));
             button1 = new Button();
             SuspendLayout();
             // 
             // button1
             // 
-            button1.Location = new Point(160, 498);
+            button1.BackColor = Color.FromArgb(0, 223, 130);
+            button1.Location = new Point(28, 115);
             button1.Name = "button1";
-            button1.Size = new Size(217, 53);
+            button1.Size = new Size(474, 53);
             button1.TabIndex = 0;
             button1.Text = "Войти";
-            button1.UseVisualStyleBackColor = true;
+            button1.UseVisualStyleBackColor = false;
             button1.Click += button1_Click;
             // 
             // StartForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(527, 631);
+            BackColor = Color.FromArgb(241, 247, 247);
+            ClientSize = new Size(537, 190);
             Controls.Add(button1);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "StartForm";
             Text = "Diagnostics";
+            Load += StartForm_Load;
             ResumeLayout(false);
         }
 

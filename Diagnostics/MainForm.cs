@@ -7,71 +7,116 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace Diagnostics
 {
     public partial class MainForm : Form
     {
+        private Panel titleBar;
+        private Button closeButton;
+        private Button minimizeButton;
+        private PictureBox appIcon;
+        private Label titleLabel;
+        private Point lastPoint;
+
         string connString = "Server=localhost;Port=5432;Database=Diagnostics;UserId=postgres;Password=PastFutur27;";
+
         public MainForm()
         {
             InitializeComponent();
-            this.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.ControlBox = false;
+
+            // Верхняя панель
+            titleBar = new Panel
+            {
+                BackColor = Color.FromArgb(111, 125, 125),
+                Height = 60,
+                Dock = DockStyle.Top
+            };
+            this.Controls.Add(titleBar);
+
+            // Иконка приложения
+            appIcon = new PictureBox
+            {
+                Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "class.png")), new Size(48, 48)),
+                Size = new Size(48, 48),
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                Location = new Point(5, 5) // Отступ от левого края
+            };
+            titleBar.Controls.Add(appIcon);
+
+            // Текст рядом с иконкой
+            titleLabel = new Label
+            {
+                Font = new Font("Bahnschrift", 14, FontStyle.Regular),
+                Text = "Педагогические диагностики",
+                ForeColor = Color.White,
+                Location = new Point(60, 14),
+                AutoSize = true
+            };
+            titleBar.Controls.Add(titleLabel);
+
+            // Кнопка сворачивания
+            minimizeButton = new Button
+            {
+                Size = new Size(60, 60),
+                Dock = DockStyle.Right,
+                FlatStyle = FlatStyle.Flat,
+            };
+            minimizeButton.FlatAppearance.BorderSize = 0;
+            minimizeButton.Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "minimize.png")), new Size(16, 16));
+            minimizeButton.ImageAlign = ContentAlignment.MiddleCenter;
+            minimizeButton.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
+            titleBar.Controls.Add(minimizeButton);
+
+            // Кнопка закрытия
+            closeButton = new Button
+            {
+                Size = new Size(60, 60),
+                Dock = DockStyle.Right,
+                FlatStyle = FlatStyle.Flat,
+            };
+            closeButton.FlatAppearance.BorderSize = 0;
+            closeButton.Image = new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "close.png")), new Size(16, 16));
+            closeButton.ImageAlign = ContentAlignment.MiddleCenter;
+            closeButton.Click += (s, e) => this.Close();
+            titleBar.Controls.Add(closeButton);
+
+            // Перемещение окна
+            titleBar.MouseDown += TitleBar_MouseDown;
+            titleBar.MouseMove += TitleBar_MouseMove;
+
+            Main_tabControl.ImageList = new ImageList();
+            Main_tabControl.ImageList.ImageSize = new Size(32, 32);
+            Main_tabControl.ImageList.Images.Add("classroom", Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "classroom.png")));
+            Main_tabControl.ImageList.Images.Add("test", Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "test.png")));
+
+            tabPage1.ImageIndex = 0;
+            tabPage2.ImageIndex = 1;
+
+            this.Font = new Font("Bahnschrift", 12, FontStyle.Regular);
 
             var conn = new NpgsqlConnection(connString);
             conn.Open();
 
-            var query1 = "SELECT * FROM \"Classes\" ORDER BY \"ClassNum\"";
+            var query1 = "SELECT * FROM \"Classes\" WHERE \"isActive\" = TRUE ORDER BY \"ClassNum\"";
             var command1 = new NpgsqlCommand(query1, conn);
             var adapter1 = new NpgsqlDataAdapter(command1);
             var dataSet = new DataSet();
             adapter1.Fill(dataSet, "Classes");
             ClassesGridView.DataSource = dataSet.Tables["Classes"];
-
-            // Скрываем первую колонку
-            if (ClassesGridView.Columns.Count > 0)
-            {
-                ClassesGridView.Columns[0].Visible = false;
-            }
-
-            // Устанавливаем собственные названия столбцов
-            if (ClassesGridView.Columns["ClassNum"] != null)
-                ClassesGridView.Columns["ClassNum"].HeaderText = "Номер класса";
-
-            if (ClassesGridView.Columns["Year"] != null)
-                ClassesGridView.Columns["Year"].HeaderText = "Год";
-
-            // Запрещаем добавление новых строк пользователем
-            ClassesGridView.AllowUserToAddRows = false;
-
-            // Настройка внешнего вида таблицы
             CustomizeClassesGridView();
 
-            query1 = "SELECT * FROM \"Tests\"";
+            query1 = "SELECT * FROM \"Tests\" WHERE \"isActive\" = TRUE";
             command1 = new NpgsqlCommand(query1, conn);
             adapter1 = new NpgsqlDataAdapter(command1);
             dataSet = new DataSet();
             adapter1.Fill(dataSet, "Tests");
             TestsGridView.DataSource = dataSet.Tables["Tests"];
-
-            // Скрываем первую колонку
-            if (TestsGridView.Columns.Count > 0)
-            {
-                TestsGridView.Columns[0].Visible = false;
-            }
-
-            // Устанавливаем собственные названия столбцов
-            if (TestsGridView.Columns["TestName"] != null)
-                TestsGridView.Columns["TestName"].HeaderText = "Название теста";
-
-            if (TestsGridView.Columns["TestDescription"] != null)
-                TestsGridView.Columns["TestDescription"].HeaderText = "Описание";
-
-            // Запрещаем добавление новых строк пользователем
-            TestsGridView.AllowUserToAddRows = false;
-
-            // Настройка внешнего вида таблицы
             CustomizeTestsGridView();
 
             query1 = "SELECT ct.*,c.\"ClassNum\",t.\"TestName\" FROM \"ConductedTests\" ct JOIN \"Classes\" c ON ct.\"ClassID\" = c.\"ClassID\" JOIN \"Tests\" t ON ct.\"TestID\" = t.\"TestID\"";
@@ -80,14 +125,271 @@ namespace Diagnostics
             dataSet = new DataSet();
             adapter1.Fill(dataSet, "ConductedTests");
             ConTestsGridView.DataSource = dataSet.Tables["ConductedTests"];
+            CustomizeConTestsGridView();
+        }
 
-            // Скрываем первую колонку
+        private void TitleBar_MouseDown(object sender, MouseEventArgs e)
+        {
+            lastPoint = new Point(e.X, e.Y);
+        }
+
+        private void TitleBar_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                this.Left += e.X - lastPoint.X;
+                this.Top += e.Y - lastPoint.Y;
+            }
+        }
+
+        //Вкладки
+        private void StyleTabControl(TabControl tabControl)
+        {
+            tabControl.Appearance = TabAppearance.FlatButtons;
+            tabControl.SizeMode = TabSizeMode.Fixed;
+            tabControl.ItemSize = new Size(160, 60);
+            tabControl.DrawMode = TabDrawMode.OwnerDrawFixed;
+
+            tabControl.DrawItem += (sender, e) =>
+            {
+                var g = e.Graphics;
+                var tabPage = tabControl.TabPages[e.Index];
+                var rect = tabControl.GetTabRect(e.Index);
+                bool isSelected = (tabControl.SelectedIndex == e.Index);
+
+                using (Brush bgBrush = new SolidBrush(isSelected ? Color.FromArgb(0, 223, 130) : Color.White))
+                {
+                    g.FillRectangle(bgBrush, rect);
+                }
+
+                int imageIndex = tabPage.ImageIndex;
+                Image icon = null;
+                if (tabControl.ImageList != null && imageIndex >= 0 && imageIndex < tabControl.ImageList.Images.Count)
+                {
+                    icon = tabControl.ImageList.Images[imageIndex];
+                }
+
+                int iconSize = 32;
+                int padding = 8;
+
+                int iconX = rect.X + padding;
+                int iconY = rect.Y + (rect.Height - iconSize) / 2;
+
+                int textX = iconX + iconSize + padding;
+
+                if (icon != null)
+                {
+                    g.DrawImage(icon, new Rectangle(iconX, iconY, iconSize, iconSize));
+                }
+
+                using (Brush textBrush = new SolidBrush(isSelected ? Color.White : Color.Black))
+                using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center })
+                {
+                    Rectangle textRect = new Rectangle(textX, rect.Y, rect.Width - (textX - rect.X), rect.Height);
+                    g.DrawString(tabPage.Text, new Font("Segoe UI", 14, FontStyle.Bold), textBrush, textRect, sf);
+                }
+            };
+        }
+
+        //Кнопки
+        private void ApplyButtonStyle(Control parent)
+        {
+            foreach (Control ctrl in parent.Controls)
+            {
+                if (ctrl is Button btn)
+                {
+                    btn.FlatStyle = FlatStyle.Flat;
+                    btn.FlatAppearance.BorderSize = 0;
+                    btn.ForeColor = Color.White;
+                    btn.Font = new Font("Bahnschrift", 12, FontStyle.Bold);
+                    btn.Cursor = Cursors.Hand;
+                    btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(65, 65, 65); // Серый при наведении
+                    btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(85, 85, 85); // Серый при нажатии
+                }
+
+                if (ctrl.HasChildren)
+                {
+                    ApplyButtonStyle(ctrl);
+                }
+            }
+        }
+
+        private void CustomizeClassesGridView()
+        {
+            if (ClassesGridView.Columns.Count > 0)
+            {
+                ClassesGridView.Columns[0].Visible = false;
+            }
+
+            if (ClassesGridView.Columns["isActive"] != null)
+            {
+                ClassesGridView.Columns["isActive"].Visible = false;
+            }
+
+            if (ClassesGridView.Columns["ClassNum"] != null)
+                ClassesGridView.Columns["ClassNum"].HeaderText = "Номер класса";
+
+            if (ClassesGridView.Columns["Year"] != null)
+                ClassesGridView.Columns["Year"].HeaderText = "Год";
+
+            ClassesGridView.AllowUserToAddRows = false;
+
+            // Растягиваем столбцы и строки на всё поле
+            ClassesGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            //ClassesGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            ClassesGridView.RowTemplate.Height = 50;
+            ClassesGridView.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            ClassesGridView.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
+
+            ClassesGridView.BorderStyle = BorderStyle.None;  // Убираем рамку
+            ClassesGridView.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            ClassesGridView.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            ClassesGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            ClassesGridView.DefaultCellStyle.ForeColor = Color.Black;
+            ClassesGridView.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            ClassesGridView.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            ClassesGridView.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            ClassesGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            ClassesGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            ClassesGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
+
+            ClassesGridView.EnableHeadersVisualStyles = false;
+            ClassesGridView.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            ClassesGridView.AllowUserToResizeRows = false;
+
+            ClassesGridView.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            ClassesGridView.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            ClassesGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            ClassesGridView.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            ClassesGridView.DefaultCellStyle.SelectionForeColor = Color.White;
+
+            // Убираем выделение заголовков столбцов при выборе ячейки
+            ClassesGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = ClassesGridView.ColumnHeadersDefaultCellStyle.BackColor;
+            ClassesGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = ClassesGridView.ColumnHeadersDefaultCellStyle.ForeColor;
+
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in ClassesGridView.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+        }
+
+        private void CustomizeStudentsGridView()
+        {
+            // Растягиваем столбцы и строки на всё поле
+            StudentsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            //StudentsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            StudentsGridView.RowTemplate.Height = 50;
+            StudentsGridView.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            StudentsGridView.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
+
+            StudentsGridView.BorderStyle = BorderStyle.None;  // Убираем рамку
+            StudentsGridView.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            StudentsGridView.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            StudentsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            StudentsGridView.DefaultCellStyle.ForeColor = Color.Black;
+            StudentsGridView.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            StudentsGridView.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            StudentsGridView.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            StudentsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            StudentsGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            StudentsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
+
+            StudentsGridView.EnableHeadersVisualStyles = false;
+            StudentsGridView.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            StudentsGridView.AllowUserToResizeRows = false;
+
+            StudentsGridView.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            StudentsGridView.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            StudentsGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            StudentsGridView.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            StudentsGridView.DefaultCellStyle.SelectionForeColor = Color.White;
+
+            // Убираем выделение заголовков столбцов при выборе ячейки
+            StudentsGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = StudentsGridView.ColumnHeadersDefaultCellStyle.BackColor;
+            StudentsGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = StudentsGridView.ColumnHeadersDefaultCellStyle.ForeColor;
+
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in StudentsGridView.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
+        }
+
+        private void CustomizeTestsGridView()
+        {
+            if (TestsGridView.Columns.Count > 0)
+            {
+                TestsGridView.Columns[0].Visible = false;
+            }
+
+            if (TestsGridView.Columns["isActive"] != null)
+            {
+                TestsGridView.Columns["isActive"].Visible = false;
+            }
+
+            if (TestsGridView.Columns["TestName"] != null)
+                TestsGridView.Columns["TestName"].HeaderText = "Название теста";
+
+            if (TestsGridView.Columns["TestDescription"] != null)
+                TestsGridView.Columns["TestDescription"].HeaderText = "Описание";
+
+            TestsGridView.AllowUserToAddRows = false;
+
+            // Растягиваем столбцы и строки на всё поле
+            TestsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            //TestsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            TestsGridView.RowTemplate.Height = 50;
+            TestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            TestsGridView.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
+
+            TestsGridView.BorderStyle = BorderStyle.None;  // Убираем рамку
+            TestsGridView.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            TestsGridView.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            TestsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            TestsGridView.DefaultCellStyle.ForeColor = Color.Black;
+            TestsGridView.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            TestsGridView.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            TestsGridView.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
+
+            TestsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            TestsGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            TestsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
+
+            TestsGridView.EnableHeadersVisualStyles = false;
+            TestsGridView.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            TestsGridView.AllowUserToResizeRows = false;
+
+            TestsGridView.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            TestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            TestsGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            TestsGridView.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            TestsGridView.DefaultCellStyle.SelectionForeColor = Color.White;
+
+            // Убираем выделение заголовков столбцов при выборе ячейки
+            TestsGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = TestsGridView.ColumnHeadersDefaultCellStyle.BackColor;
+            TestsGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = TestsGridView.ColumnHeadersDefaultCellStyle.ForeColor;
+
+            // Убираем возможность сортировки для всех столбцов (если нужно)
+            foreach (DataGridViewColumn column in TestsGridView.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+        }
+
+        private void CustomizeConTestsGridView()
+        {
             if (ConTestsGridView.Columns.Count > 0)
             {
                 ConTestsGridView.Columns[0].Visible = false;
             }
 
-            // Устанавливаем собственные названия столбцов
             if (ConTestsGridView.Columns["DateOfPass"] != null)
                 ConTestsGridView.Columns["DateOfPass"].HeaderText = "Дата проведения";
 
@@ -116,186 +418,38 @@ namespace Diagnostics
                 ConTestsGridView.Columns["TestID"].Visible = false;
             }
 
-            // Запрещаем добавление новых строк пользователем
             ConTestsGridView.AllowUserToAddRows = false;
 
-            // Настройка внешнего вида таблицы
-            CustomizeConTestsGridView();
-        }
-
-        private void CustomizeClassesGridView()
-        {
-            // Растягиваем столбцы и строки на всё поле
-            ClassesGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            ClassesGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-
-            // Устанавливаем стиль текста
-            ClassesGridView.DefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Regular);
-            ClassesGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            ClassesGridView.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-
-            // Изменяем стиль заголовков столбцов
-            ClassesGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.PaleGreen;
-            ClassesGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            ClassesGridView.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
-
-            // Задаём стиль для строк
-            ClassesGridView.DefaultCellStyle.BackColor = Color.White;
-            ClassesGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
-
-            // Увеличиваем высоту строк
-            ClassesGridView.RowTemplate.Height = 30;
-
-            // Убираем горизонтальные линии
-            ClassesGridView.CellBorderStyle = DataGridViewCellBorderStyle.None;
-
-            // Устанавливаем белый цвет для пустого пространства
-            ClassesGridView.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            ClassesGridView.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            ClassesGridView.GridColor = Color.Gray;
-
-            // Отключаем выделение всего ряда при клике (по желанию)
-            ClassesGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            ClassesGridView.MultiSelect = false;
-
-            // Убираем выделение заголовков столбцов при выборе ячейки
-            ClassesGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = ClassesGridView.ColumnHeadersDefaultCellStyle.BackColor;
-            ClassesGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = ClassesGridView.ColumnHeadersDefaultCellStyle.ForeColor;
-
-            // Убираем возможность сортировки для всех столбцов (если нужно)
-            foreach (DataGridViewColumn column in ClassesGridView.Columns)
-            {
-                column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            }
-        }
-
-        private void CustomizeStudentsGridView()
-        {
-            // Растягиваем столбцы и строки на всё поле
-            StudentsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            StudentsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-
-            // Устанавливаем стиль текста
-            StudentsGridView.DefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Regular);
-            StudentsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            StudentsGridView.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-
-            // Изменяем стиль заголовков столбцов
-            StudentsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.PaleGreen;
-            StudentsGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            StudentsGridView.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
-
-            // Задаём стиль для строк
-            StudentsGridView.DefaultCellStyle.BackColor = Color.White;
-            StudentsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
-
-            // Увеличиваем высоту строк
-            StudentsGridView.RowTemplate.Height = 30;
-
-            // Устанавливаем белый цвет для пустого пространства
-            StudentsGridView.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            StudentsGridView.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            StudentsGridView.GridColor = Color.Gray;
-
-            // Убираем выделение заголовков столбцов при выборе ячейки
-            StudentsGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = StudentsGridView.ColumnHeadersDefaultCellStyle.BackColor;
-            StudentsGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = StudentsGridView.ColumnHeadersDefaultCellStyle.ForeColor;
-
-            // Убираем возможность сортировки для всех столбцов (если нужно)
-            foreach (DataGridViewColumn column in StudentsGridView.Columns)
-            {
-                column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            }
-        }
-
-        private void CustomizeTestsGridView()
-        {
-            // Растягиваем столбцы и строки на всё поле
-            TestsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            TestsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-
-            // Устанавливаем стиль текста
-            TestsGridView.DefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Regular);
-            TestsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            TestsGridView.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-
-            // Изменяем стиль заголовков столбцов
-            TestsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.PaleGreen;
-            TestsGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            TestsGridView.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
-
-            // Задаём стиль для строк
-            TestsGridView.DefaultCellStyle.BackColor = Color.White;
-            TestsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
-
-            // Увеличиваем высоту строк
-            TestsGridView.RowTemplate.Height = 30;
-
-            // Убираем горизонтальные линии
-            TestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.None;
-
-            // Устанавливаем белый цвет для пустого пространства
-            TestsGridView.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            TestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            TestsGridView.GridColor = Color.Gray;
-
-            // Отключаем выделение всего ряда при клике (по желанию)
-            TestsGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            TestsGridView.MultiSelect = false;
-
-            // Убираем выделение заголовков столбцов при выборе ячейки
-            TestsGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = TestsGridView.ColumnHeadersDefaultCellStyle.BackColor;
-            TestsGridView.ColumnHeadersDefaultCellStyle.SelectionForeColor = TestsGridView.ColumnHeadersDefaultCellStyle.ForeColor;
-
-            // Убираем возможность сортировки для всех столбцов (если нужно)
-            foreach (DataGridViewColumn column in TestsGridView.Columns)
-            {
-                column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            }
-        }
-
-        private void CustomizeConTestsGridView()
-        {
             // Растягиваем столбцы и строки на всё поле
             ConTestsGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            ConTestsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            //ConTestsGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            ConTestsGridView.RowTemplate.Height = 50;
+            ConTestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.None; // Убирает границы ячеек
+            ConTestsGridView.AdvancedColumnHeadersBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None; // Убирает границы заголовков
 
-            // Устанавливаем стиль текста
-            ConTestsGridView.DefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Regular);
-            ConTestsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            ConTestsGridView.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            ConTestsGridView.BorderStyle = BorderStyle.None;  // Убираем рамку
+            ConTestsGridView.BackgroundColor = Color.FromArgb(240, 240, 240);   // Фон таблицы
+            ConTestsGridView.DefaultCellStyle.BackColor = Color.FromArgb(161, 204, 174);
+            ConTestsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
+            ConTestsGridView.DefaultCellStyle.ForeColor = Color.Black;
+            ConTestsGridView.DefaultCellStyle.Font = new Font("Bahnschrift", 14);
+            ConTestsGridView.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            ConTestsGridView.DefaultCellStyle.Padding = new Padding(10, 0, 0, 0); // отступ слева
 
-            // Изменяем стиль заголовков столбцов
-            ConTestsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.PaleGreen;
+            ConTestsGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 240, 240);
             ConTestsGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            ConTestsGridView.EnableHeadersVisualStyles = false; // Отключаем системные стили заголовков
+            ConTestsGridView.ColumnHeadersDefaultCellStyle.Font = new Font("Bahnschrift", 14, FontStyle.Bold);
 
-            // Задаём стиль для строк
-            ConTestsGridView.DefaultCellStyle.BackColor = Color.White;
-            ConTestsGridView.AlternatingRowsDefaultCellStyle.BackColor = Color.LightGray;
+            ConTestsGridView.EnableHeadersVisualStyles = false;
+            ConTestsGridView.RowHeadersVisible = false;  // Убираем левый заголовок строк
+            ConTestsGridView.AllowUserToResizeRows = false;
 
-            // Увеличиваем высоту строк
-            ConTestsGridView.RowTemplate.Height = 30;
+            ConTestsGridView.GridColor = Color.Gainsboro; // Тонкие линии сетки
+            ConTestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
-            // Убираем горизонтальные линии
-            ConTestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.None;
-
-            // Устанавливаем белый цвет для пустого пространства
-            ConTestsGridView.BackgroundColor = Color.White;
-
-            // Задаём границы ячеек
-            ConTestsGridView.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            TestsGridView.GridColor = Color.Gray;
-
-            // Отключаем выделение всего ряда при клике (по желанию)
             ConTestsGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            ConTestsGridView.MultiSelect = false;
+            ConTestsGridView.DefaultCellStyle.SelectionBackColor = Color.FromArgb(0, 223, 130);
+            ConTestsGridView.DefaultCellStyle.SelectionForeColor = Color.White;
 
             // Убираем выделение заголовков столбцов при выборе ячейки
             ConTestsGridView.ColumnHeadersDefaultCellStyle.SelectionBackColor = ConTestsGridView.ColumnHeadersDefaultCellStyle.BackColor;
@@ -307,6 +461,7 @@ namespace Diagnostics
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
             }
         }
+
         //Удаление Класса
         private void DeliteClassButton_Click(object sender, EventArgs e)
         {
@@ -315,40 +470,44 @@ namespace Diagnostics
             {
                 var selectedRow = ClassesGridView.SelectedRows[0];
                 var classId = selectedRow.Cells["ClassID"].Value;
-                //MessageBox.Show($"Выбранный ID класса: {classId}", "Информация");
                 using (var conn = new NpgsqlConnection(connString))
                 {
                     try
                     {
-                        conn.Open();
-
-                        using (var command = new NpgsqlCommand("DELETE FROM \"Classes\" WHERE \"ClassID\" = @classId", conn))
+                        var result = MessageBox.Show("Вы уверены, что хотите удалить выбранный класс?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        if (result == DialogResult.Yes)
                         {
-                            command.Parameters.AddWithValue("@classId", classId);
-                            command.ExecuteNonQuery();
+                            conn.Open();
+
+                            using (var command = new NpgsqlCommand("UPDATE \"Classes\" SET \"isActive\" = FALSE WHERE \"ClassID\" = @classId", conn))
+                            {
+                                command.Parameters.AddWithValue("@classId", classId);
+                                command.ExecuteNonQuery();
+                            }
+
+                            ShowToast(Color.FromArgb(180, 0, 223, 130), "Класс был удалён", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "delete.png"))));
+
+                            var query1 = "SELECT * FROM \"Classes\" WHERE \"isActive\" = TRUE ORDER BY \"ClassNum\"";
+                            using (var command1 = new NpgsqlCommand(query1, conn))
+                            {
+                                var adapter1 = new NpgsqlDataAdapter(command1);
+                                var dataSet = new DataSet();
+
+                                adapter1.Fill(dataSet, "Classes");
+                                ClassesGridView.DataSource = dataSet.Tables["Classes"];
+                            }
                         }
-
-                        MessageBox.Show("Класс был удалён", "Информация");
-
-                        var query1 = "SELECT * FROM \"Classes\"";
-                        using (var command1 = new NpgsqlCommand(query1, conn))
-                        {
-                            var adapter1 = new NpgsqlDataAdapter(command1);
-                            var dataSet = new DataSet();
-
-                            adapter1.Fill(dataSet, "Classes");
-                            ClassesGridView.DataSource = dataSet.Tables["Classes"];
-                        }
+                        
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите класс в таблице.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете класс в таблице", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -362,14 +521,13 @@ namespace Diagnostics
 
         private void AddNewClassForm_AddNewClassFormClosed(object sender, EventArgs e)
         {
-
             using (var conn = new NpgsqlConnection(connString))
             {
                 try
                 {
                     conn.Open();
 
-                    var query1 = "SELECT * FROM \"Classes\" ORDER BY \"ClassNum\"";
+                    var query1 = "SELECT * FROM \"Classes\" WHERE \"isActive\" = TRUE ORDER BY \"ClassNum\"";
                     using (var command1 = new NpgsqlCommand(query1, conn))
                     {
                         var adapter1 = new NpgsqlDataAdapter(command1);
@@ -380,7 +538,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -388,6 +546,7 @@ namespace Diagnostics
         //Просмотр учеников класса
         private void ClassesGridView_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            CustomizeStudentsGridView();
             if (ClassesGridView.SelectedRows.Count > 0)
             {
                 var selectedRow = ClassesGridView.SelectedRows[0];
@@ -400,7 +559,7 @@ namespace Diagnostics
                         conn.Open();
 
                         // Запрос для получения студентов, принадлежащих выбранному классу
-                        var query = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @classId";
+                        var query = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @classId AND \"isActive\" = TRUE ORDER BY \"Surname\"";
                         using (var command = new NpgsqlCommand(query, conn))
                         {
                             command.Parameters.AddWithValue("@classId", classId);
@@ -411,10 +570,32 @@ namespace Diagnostics
                             adapter.Fill(dataSet, "Students");
                             StudentsGridView.DataSource = dataSet.Tables["Students"];
 
-                            // Скрываем первую колонку
-                            if (StudentsGridView.Columns.Count > 0)
+                            if (!StudentsGridView.Columns.Contains("RowNumber"))
                             {
-                                StudentsGridView.Columns[0].Visible = false;
+                                var numberColumn = new DataGridViewTextBoxColumn
+                                {
+                                    Name = "RowNumber",
+                                    HeaderText = "№",
+                                    ReadOnly = true,
+                                };
+
+                                StudentsGridView.Columns.Insert(0, numberColumn);
+                            }
+
+                            for (int i = 0; i < StudentsGridView.Rows.Count; i++)
+                            {
+                                StudentsGridView.Rows[i].Cells["RowNumber"].Value = (i + 1).ToString();
+                            }
+
+                            // Скрываем первую колонку
+                            if (StudentsGridView.Columns["StudentID"] != null)
+                            {
+                                StudentsGridView.Columns["StudentID"].Visible = false;
+                            }
+
+                            if (StudentsGridView.Columns["isActive"] != null)
+                            {
+                                StudentsGridView.Columns["isActive"].Visible = false;
                             }
 
                             // Устанавливаем собственные названия столбцов
@@ -438,19 +619,18 @@ namespace Diagnostics
                             // Запрещаем добавление новых строк пользователем
                             StudentsGridView.AllowUserToAddRows = false;
 
-                            // Настройка таблицы студентов (если требуется)
-                            CustomizeStudentsGridView();
+                            
                         }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите класс в таблице.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете класс в таблице", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -475,7 +655,7 @@ namespace Diagnostics
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите класс для редактирования.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете класс для редактирования", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -487,7 +667,7 @@ namespace Diagnostics
                 {
                     conn.Open();
 
-                    var query1 = "SELECT * FROM \"Classes\" ORDER BY \"ClassNum\"";
+                    var query1 = "SELECT * FROM \"Classes\" WHERE \"isActive\" = TRUE ORDER BY \"ClassNum\"";
                     using (var command1 = new NpgsqlCommand(query1, conn))
                     {
                         var adapter1 = new NpgsqlDataAdapter(command1);
@@ -498,7 +678,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -524,7 +704,7 @@ namespace Diagnostics
                     {
                         conn.Open();
 
-                        var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID";
+                        var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID AND \"isActive\" = TRUE";
                         using (var command1 = new NpgsqlCommand(query1, conn))
                         {
                             command1.Parameters.AddWithValue("@ClassID", classId);
@@ -536,7 +716,7 @@ namespace Diagnostics
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
             }
@@ -563,12 +743,10 @@ namespace Diagnostics
                 UpdateStudentForm updateStudentForm = new UpdateStudentForm(studentId, name, surname, patronymic, dateOfBirth, classID);
                 updateStudentForm.UpdateStudentFormClosed += UpdateStudentForm_UpdateStudentFormClosed; // Подписываемся на событие
                 updateStudentForm.ShowDialog();
-
-
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите ученика для редактирования.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете ученика для редактирования", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -585,7 +763,7 @@ namespace Diagnostics
                     {
                         conn.Open();
 
-                        var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID";
+                        var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID AND \"isActive\" = TRUE";
                         using (var command1 = new NpgsqlCommand(query1, conn))
                         {
                             command1.Parameters.AddWithValue("@ClassID", classId);
@@ -597,7 +775,7 @@ namespace Diagnostics
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
             }
@@ -616,21 +794,24 @@ namespace Diagnostics
                 {
                     try
                     {
-                        conn.Open();
-
-                        using (var command = new NpgsqlCommand("DELETE FROM \"Students\" WHERE \"StudentID\" = @studentId", conn))
+                        var result = MessageBox.Show("Вы уверены, что хотите удалить выбранного ученика?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        if (result == DialogResult.Yes)
                         {
-                            command.Parameters.AddWithValue("@studentId", studentId);
-                            command.ExecuteNonQuery();
-                        }
+                            conn.Open();
 
-                        MessageBox.Show("Ученик был удалён", "Информация");
+                            using (var command = new NpgsqlCommand("UPDATE \"Students\" SET \"isActive\" = FALSE WHERE \"StudentID\" = @studentId", conn))
+                            {
+                                command.Parameters.AddWithValue("@studentId", studentId);
+                                command.ExecuteNonQuery();
+                            }
 
+                            ShowToast(Color.FromArgb(180, 0, 223, 130), "Ученик был удалён", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "delete.png"))));
+                        }          
 
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
 
@@ -645,7 +826,7 @@ namespace Diagnostics
                         {
                             conn.Open();
 
-                            var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID";
+                            var query1 = "SELECT * FROM \"Students\" WHERE \"ClassID\" = @ClassID AND \"isActive\" = TRUE";
                             using (var command1 = new NpgsqlCommand(query1, conn))
                             {
                                 command1.Parameters.AddWithValue("@ClassID", classId);
@@ -657,7 +838,7 @@ namespace Diagnostics
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                            ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                         }
                     }
                 }
@@ -689,7 +870,7 @@ namespace Diagnostics
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите класс для редактирования.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете тест для редактирования", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -701,7 +882,7 @@ namespace Diagnostics
                 {
                     conn.Open();
 
-                    var query1 = "SELECT * FROM \"Tests\"";
+                    var query1 = "SELECT * FROM \"Tests\" WHERE \"isActive\" = TRUE";
                     using (var command1 = new NpgsqlCommand(query1, conn))
                     {
                         var adapter1 = new NpgsqlDataAdapter(command1);
@@ -712,7 +893,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -733,7 +914,7 @@ namespace Diagnostics
                 {
                     conn.Open();
 
-                    var query1 = "SELECT * FROM \"Tests\"";
+                    var query1 = "SELECT * FROM \"Tests\" WHERE \"isActive\" = TRUE";
                     using (var command1 = new NpgsqlCommand(query1, conn))
                     {
                         var adapter1 = new NpgsqlDataAdapter(command1);
@@ -744,7 +925,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -762,42 +943,47 @@ namespace Diagnostics
                 {
                     try
                     {
-                        conn.Open();
-
-                        // Удаляем характеристики, связанные с тестом
-                        using (var deleteCharacteristicsCommand = new NpgsqlCommand("DELETE FROM \"TestCharacteristics\" WHERE \"TestID\" = @testId", conn))
+                        var result = MessageBox.Show("Вы уверены, что хотите удалить выбранный тест?", "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        if (result == DialogResult.Yes)
                         {
-                            deleteCharacteristicsCommand.Parameters.AddWithValue("@testId", testId);
-                            deleteCharacteristicsCommand.ExecuteNonQuery();
+                            conn.Open();
+
+                            // Удаляем характеристики, связанные с тестом
+                            //using (var deleteCharacteristicsCommand = new NpgsqlCommand("DELETE FROM \"TestCharacteristics\" WHERE \"TestID\" = @testId", conn))
+                            //{
+                                //deleteCharacteristicsCommand.Parameters.AddWithValue("@testId", testId);
+                                //deleteCharacteristicsCommand.ExecuteNonQuery();
+                            //}
+
+                            using (var command = new NpgsqlCommand("UPDATE \"Tests\" SET \"isActive\" = FALSE WHERE \"TestID\" = @testId", conn))
+                            {
+                                command.Parameters.AddWithValue("@testId", testId);
+                                command.ExecuteNonQuery();
+                            }
+
+                            ShowToast(Color.FromArgb(180, 0, 223, 130), "Тест был удалён", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "delete.png"))));
+
+                            var query1 = "SELECT * FROM \"Tests\" WHERE \"isActive\" = TRUE";
+                            using (var command1 = new NpgsqlCommand(query1, conn))
+                            {
+                                var adapter1 = new NpgsqlDataAdapter(command1);
+                                var dataSet = new DataSet();
+
+                                adapter1.Fill(dataSet, "Tests");
+                                TestsGridView.DataSource = dataSet.Tables["Tests"];
+                            }
                         }
-
-                        using (var command = new NpgsqlCommand("DELETE FROM \"Tests\" WHERE \"TestID\" = @testId", conn))
-                        {
-                            command.Parameters.AddWithValue("@testId", testId);
-                            command.ExecuteNonQuery();
-                        }
-
-                        MessageBox.Show("Тест был удалён", "Информация");
-
-                        var query1 = "SELECT * FROM \"Tests\"";
-                        using (var command1 = new NpgsqlCommand(query1, conn))
-                        {
-                            var adapter1 = new NpgsqlDataAdapter(command1);
-                            var dataSet = new DataSet();
-
-                            adapter1.Fill(dataSet, "Tests");
-                            TestsGridView.DataSource = dataSet.Tables["Tests"];
-                        }
+                        
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                        ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                     }
                 }
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите тест в таблице.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете тест в таблице", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -863,7 +1049,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -885,7 +1071,7 @@ namespace Diagnostics
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите класс для редактирования.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете тест для редактирования", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -943,7 +1129,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -993,7 +1179,7 @@ namespace Diagnostics
                                 }
 
                                 transaction.Commit();
-                                MessageBox.Show("Проведённый тест успешно удалён.", "Успех");
+                                ShowToast(Color.FromArgb(180, 0, 223, 130), "Тест был удалён", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "delete.png"))));
 
                                 // Обновление таблицы после удаления
                                 LoadConductedTests();
@@ -1001,7 +1187,7 @@ namespace Diagnostics
                             catch (Exception ex)
                             {
                                 transaction.Rollback();
-                                MessageBox.Show($"Произошла ошибка при удалении: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                             }
                         }
                     }
@@ -1009,7 +1195,7 @@ namespace Diagnostics
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите тест в таблице.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберте тест в таблице", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
 
@@ -1068,7 +1254,7 @@ namespace Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка выполнения запроса");
+                    ShowToast(Color.FromArgb(180, 240, 71, 112), "Ошибка выполнения запроса", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
                 }
             }
         }
@@ -1090,9 +1276,77 @@ namespace Diagnostics
             }
             else
             {
-                MessageBox.Show("Пожалуйста, выберите ученика для просмотра.", "Ошибка");
+                ShowToast(Color.FromArgb(180, 240, 71, 112), "Выберете ученика для просмотра", new Bitmap(Image.FromFile(Path.Combine(Application.StartupPath, "Resources", "cancel.png"))));
             }
         }
+
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            ApplyButtonStyle(this);
+            StyleTabControl(Main_tabControl);
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int CS_DROPSHADOW = 0x00020000;
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= CS_DROPSHADOW; // Добавляет стандартную тень
+                return cp;
+            }
+        }
+
+        public void ShowToast(Color color, string message, Image icon = null,  int duration = 3000)
+        {
+            Panel toast = new Panel
+            {
+                Size = new Size(300, 60),
+                BackColor = color,
+                Location = new Point(1100, 70),
+                Padding = new Padding(10),
+                Name = "ToastPanel"
+            };
+
+            PictureBox iconBox = new PictureBox
+            {
+                Size = new Size(32, 32),
+                BackColor = Color.Transparent,
+                Location = new Point(10, 14),
+                SizeMode = PictureBoxSizeMode.StretchImage
+            };
+
+            Label lbl = new Label
+            {
+                Text = message,
+                ForeColor = Color.White,
+                BackColor = Color.Transparent,
+                AutoSize = false,
+                Location = new Point(50, 18),
+                Size = new Size(230, 25),
+                Font = new Font("Bahnschrift", 12, FontStyle.Regular)
+            };
+
+            if (icon != null)
+            {
+                iconBox.Image = icon;
+                toast.Controls.Add(iconBox);
+            }
+
+            toast.Controls.Add(lbl);
+            this.Controls.Add(toast);
+            toast.BringToFront();
+
+            System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = duration };
+            timer.Tick += (s, e) =>
+            {
+                timer.Stop();
+                timer.Dispose();
+                toast.Dispose();
+            };
+            timer.Start();
+        }
+
     }
 
 }

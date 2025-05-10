@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AddConTestForm));
             label1 = new Label();
             TestComboBox = new ComboBox();
             ClassComboBox = new ComboBox();
@@ -38,13 +39,15 @@
             label3 = new Label();
             dgvStudents = new DataGridView();
             AddNewConTestButton = new Button();
+            dgvFinalResults = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)dgvStudents).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dgvFinalResults).BeginInit();
             SuspendLayout();
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(12, 9);
+            label1.Location = new Point(31, 80);
             label1.Name = "label1";
             label1.Size = new Size(38, 20);
             label1.TabIndex = 22;
@@ -53,7 +56,7 @@
             // TestComboBox
             // 
             TestComboBox.FormattingEnabled = true;
-            TestComboBox.Location = new Point(12, 32);
+            TestComboBox.Location = new Point(31, 103);
             TestComboBox.Name = "TestComboBox";
             TestComboBox.Size = new Size(297, 28);
             TestComboBox.TabIndex = 23;
@@ -62,7 +65,7 @@
             // ClassComboBox
             // 
             ClassComboBox.FormattingEnabled = true;
-            ClassComboBox.Location = new Point(12, 96);
+            ClassComboBox.Location = new Point(31, 167);
             ClassComboBox.Name = "ClassComboBox";
             ClassComboBox.Size = new Size(297, 28);
             ClassComboBox.TabIndex = 25;
@@ -71,7 +74,7 @@
             // label
             // 
             label.AutoSize = true;
-            label.Location = new Point(12, 73);
+            label.Location = new Point(31, 144);
             label.Name = "label";
             label.Size = new Size(48, 20);
             label.TabIndex = 24;
@@ -80,7 +83,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(12, 137);
+            label2.Location = new Point(31, 208);
             label2.Name = "label2";
             label2.Size = new Size(130, 20);
             label2.TabIndex = 26;
@@ -88,14 +91,14 @@
             // 
             // DateOfPassDateTimePicker
             // 
-            DateOfPassDateTimePicker.Location = new Point(12, 160);
+            DateOfPassDateTimePicker.Location = new Point(31, 231);
             DateOfPassDateTimePicker.Name = "DateOfPassDateTimePicker";
             DateOfPassDateTimePicker.Size = new Size(297, 27);
             DateOfPassDateTimePicker.TabIndex = 27;
             // 
             // CommentTextBox
             // 
-            CommentTextBox.Location = new Point(12, 222);
+            CommentTextBox.Location = new Point(31, 293);
             CommentTextBox.Multiline = true;
             CommentTextBox.Name = "CommentTextBox";
             CommentTextBox.Size = new Size(297, 224);
@@ -104,7 +107,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(12, 199);
+            label3.Location = new Point(31, 270);
             label3.Name = "label3";
             label3.Size = new Size(107, 20);
             label3.TabIndex = 28;
@@ -112,28 +115,42 @@
             // 
             // dgvStudents
             // 
+            dgvStudents.BackgroundColor = Color.FromArgb(241, 241, 241);
             dgvStudents.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvStudents.Location = new Point(334, 32);
+            dgvStudents.Location = new Point(353, 103);
             dgvStudents.Name = "dgvStudents";
             dgvStudents.RowHeadersWidth = 51;
-            dgvStudents.Size = new Size(642, 473);
+            dgvStudents.Size = new Size(1056, 473);
             dgvStudents.TabIndex = 30;
             // 
             // AddNewConTestButton
             // 
-            AddNewConTestButton.Location = new Point(12, 461);
+            AddNewConTestButton.BackColor = Color.FromArgb(0, 223, 130);
+            AddNewConTestButton.Location = new Point(31, 532);
             AddNewConTestButton.Name = "AddNewConTestButton";
             AddNewConTestButton.Size = new Size(297, 44);
             AddNewConTestButton.TabIndex = 31;
             AddNewConTestButton.Text = "Сохранить результаты";
-            AddNewConTestButton.UseVisualStyleBackColor = true;
+            AddNewConTestButton.UseVisualStyleBackColor = false;
             AddNewConTestButton.Click += AddNewConTestButton_Click;
+            // 
+            // dgvFinalResults
+            // 
+            dgvFinalResults.BackgroundColor = Color.FromArgb(241, 241, 241);
+            dgvFinalResults.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvFinalResults.Location = new Point(1415, 103);
+            dgvFinalResults.Name = "dgvFinalResults";
+            dgvFinalResults.RowHeadersWidth = 51;
+            dgvFinalResults.Size = new Size(149, 473);
+            dgvFinalResults.TabIndex = 32;
             // 
             // AddConTestForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(996, 522);
+            BackColor = Color.FromArgb(241, 247, 247);
+            ClientSize = new Size(1598, 609);
+            Controls.Add(dgvFinalResults);
             Controls.Add(AddNewConTestButton);
             Controls.Add(dgvStudents);
             Controls.Add(CommentTextBox);
@@ -144,9 +161,12 @@
             Controls.Add(label);
             Controls.Add(TestComboBox);
             Controls.Add(label1);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "AddConTestForm";
             Text = "Добавление пройденного теста";
+            Load += AddConTestForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvStudents).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dgvFinalResults).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -162,5 +182,6 @@
         private Label label3;
         private DataGridView dgvStudents;
         private Button AddNewConTestButton;
+        private DataGridView dgvFinalResults;
     }
 }
